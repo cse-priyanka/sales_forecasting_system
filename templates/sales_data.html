@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Sales Data</h1>
+
+{% if has_data %}
+<table border="1">
+    <tr>
+        {% for key in table_data[0].keys() %}
+            <th>{{ key }}</th>
+        {% endfor %}
+    </tr>
+
+    {% for row in table_data %}
+    <tr>
+        {% for value in row.values() %}
+            <td>{{ value }}</td>
+        {% endfor %}
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No data uploaded</p>
+{% endif %}
+
+{% endblock %}

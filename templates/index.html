@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <h2>SalesCast</h2>
+            <p>Forecasting System</p>
+        </div>
+
+        <ul class="menu">
+             <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/sales_data">Sales Data</a></li>
+            <li><a href="/result_page">Forecasting</a></li>
+            <li><a href="/products">Products</a></li>
+            <li><a href="/reports">Reports</a></li>
+            <li><a href="/logout">Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>Welcome back, {{ session['user'] }}</p>
+            </div>
+
+            <a href="/dashboard" class="refresh-btn">Refresh</a>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <h3>Total Revenue</h3>
+                <p>₹189K</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Prediction Accuracy</h3>
+                <p>{{ accuracy if accuracy else "92" }}%</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Weekly Sales</h3>
+                <p>₹12K</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Orders</h3>
+                <p>50</p>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="dashboard-grid">
+
+            <!-- Left section -->
+            <div class="large-card">
+                <h3>Upload CSV / Excel File</h3>
+
+                <form action="/upload" method="post" enctype="multipart/form-data">
+                    <input type="file" name="file" required>
+                    <button type="submit">Predict Sales</button>
+                </form>
+
+                <canvas id="trendChart"></canvas>
+            </div>
+
+            <!-- Right section -->
+            <div class="small-card">
+                <h3>Sales by Category</h3>
+                <canvas id="pieChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        new Chart(document.getElementById("trendChart"), {
+            type: "line",
+            data: {
+                labels: ["Jan", "Feb", "Mar", "Apr", "May"],
+                datasets: [{
+                    label: "Revenue",
+                    data: [140, 120, 100, 80, 60],
+                    borderColor: "#00c3ff",
+                    borderWidth: 3,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: {
+                        labels: { color: "white" }
+                    }
+                },
+                scales: {
+                    x: { ticks: { color: "white" } },
+                    y: { ticks: { color: "white" } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById("pieChart"), {
+            type: "doughnut",
+            data: {
+                labels: ["Electronics", "Fashion", "Groceries"],
+                datasets: [{
+                    data: [60, 25, 15]
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: {
+                        labels: { color: "white" }
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

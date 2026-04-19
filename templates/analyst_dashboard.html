@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="header">
+    <div>
+        <h1>Analyst Dashboard</h1>
+        <p>Welcome back, {{ username }}</p>
+    </div>
+
+    <a href="/reset_dashboard" class="refresh-btn">Reset</a>
+</div>
+
+{% if not has_data %}
+
+<div class="card">
+    <h3>No Data Available</h3>
+    <p>Upload dataset to start analysis.</p>
+</div>
+
+{% endif %}
+
+{% if has_data %}
+
+<!-- KPI ROW -->
+<div class="stats-row">
+
+    <div class="stat-card">
+        <h3>Total Sales</h3>
+        <p>₹{{ total_sales }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Average Sales</h3>
+        <p>₹{{ avg_sales }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Records</h3>
+        <p>{{ total_orders }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Accuracy</h3>
+        <p>{{ accuracy }}%</p>
+    </div>
+
+</div>
+
+{% endif %}
+
+<!-- UPLOAD (ALWAYS VISIBLE FOR ANALYST) -->
+<div class="card">
+    <h3>Upload Dataset</h3>
+    <form action="/upload" method="post" enctype="multipart/form-data">
+        <input type="file" name="file" required>
+        <button type="submit">Upload & Predict</button>
+    </form>
+</div>
+
+<!-- CHART -->
+{% if has_data %}
+<div class="card">
+    <h3>Sales Trend Analysis</h3>
+    <canvas id="trendChart"></canvas>
+</div>
+{% endif %}
+
+<script>
+const trendLabels = {{ trend_labels | default([]) | tojson }};
+const trendValues = {{ trend_values | default([]) | tojson }};
+const hasData = {{ has_data | tojson }};
+
+if (hasData && trendLabels.length > 0) {
+    new Chart(document.getElementById("trendChart"), {
+        type: "line",
+        data: {
+            labels: trendLabels,
+            datasets: [{
+                label: "Sales Trend",
+                data: trendValues,
+                borderColor: "#38bdf8",
+                tension: 0.4
+            }]
+        }
+    });
+}
+</script>
+
+{% endblock %}

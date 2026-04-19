@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Manage Users</h2>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Username</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for username, data in users.items() %}
+    <tr>
+        <td>{{ username }}</td>
+        <td>{{ data.role }}</td>
+        <td>{{ data.status }}</td>
+        <td>
+
+            <td>
+
+                {% if data.status == "PENDING" %}
+                    <a href="/approve_user/{{ username }}">Approve</a> |
+                    <a href="/reject_user/{{ username }}">Reject</a>
+                {% endif %}
+
+                {% if username != "admin" %}
+        |           <a href="/delete_user/{{ username }}">Delete</a>
+                {% endif %}
+
+            </td>
+
+        </td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+{% endblock %}

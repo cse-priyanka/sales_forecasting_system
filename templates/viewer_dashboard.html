@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="header">
+    <div>
+        <h1>Viewer Dashboard</h1>
+        <p>Welcome back, {{ username }}</p>
+    </div>
+
+    <a href="/reset_dashboard" class="refresh-btn">Refresh</a>
+</div>
+
+{% if not has_data %}
+
+<div class="card">
+    <h3>No Forecast Available</h3>
+    <p>Please wait for admin/analyst to upload data.</p>
+</div>
+
+{% endif %}
+
+{% if has_data %}
+
+<!-- KPI ROW (VIEW ONLY) -->
+<div class="stats-row">
+
+    <div class="stat-card">
+        <h3>Total Sales</h3>
+        <p>₹{{ total_sales }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Average Sales</h3>
+        <p>₹{{ avg_sales }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Accuracy</h3>
+        <p>{{ accuracy }}%</p>
+    </div>
+
+</div>
+
+<!-- FORECAST CHART -->
+<div class="card">
+    <h3>Sales Forecast</h3>
+    <canvas id="trendChart"></canvas>
+</div>
+
+{% endif %}
+
+<script>
+const trendLabels = {{ trend_labels | default([]) | tojson }};
+const trendValues = {{ trend_values | default([]) | tojson }};
+const hasData = {{ has_data | tojson }};
+
+if (hasData && trendLabels.length > 0) {
+    new Chart(document.getElementById("trendChart"), {
+        type: "line",
+        data: {
+            labels: trendLabels,
+            datasets: [{
+                label: "Forecast",
+                data: trendValues,
+                borderColor: "#f59e0b",
+                tension: 0.4
+            }]
+        }
+    });
+}
+</script>
+
+{% endblock %}

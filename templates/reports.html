@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Reports Dashboard</h1>
+
+{% if has_data %}
+
+<div>
+    <h3>Total Sales: ₹{{ total_sales }}</h3>
+    <h3>Average Sales: ₹{{ avg_sales }}</h3>
+    <h3>Max Sales: ₹{{ max_sales }}</h3>
+</div>
+
+<canvas id="monthlyChart"></canvas>
+
+<h2>Store Performance</h2>
+<table border="1">
+    <tr>
+        <th>Store</th>
+        <th>Total Sales</th>
+    </tr>
+    {% for row in store_perf %}
+    <tr>
+        <td>{{ row.Store }}</td>
+        <td>{{ row.Weekly_Sales }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% else %}
+<p>No data available</p>
+{% endif %}
+
+<!-- SAFE DATA -->
+<script id="report-data" type="application/json">
+{
+    "labels": {{ month_labels | default([]) | tojson }},
+    "values": {{ month_values | default([]) | tojson }}
+}
+</script>
+
+<script>
+const reportData = JSON.parse(
+    document.getElementById("report-data").textContent
+);
+
+const labels = reportData.labels;
+const values = reportData.values;
+
+if (labels.length > 0) {
+    new Chart(document.getElementById("monthlyChart"), {
+        type: "bar",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Monthly Sales",
+                data: values
+            }]
+        }
+    });
+}
+</script>
+
+{% endblock %}

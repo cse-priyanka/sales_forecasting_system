@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Forecast Results</h1>
+
+{% if actual|length > 0 %}
+    <canvas id="resultChart"></canvas>
+{% else %}
+    <p>No forecast available. Upload data and run prediction.</p>
+{% endif %}
+
+<!-- =========================
+MODEL COMPARISON SECTION (NEW)
+========================= -->
+
+{% if model_scores %}
+
+<h2>Model Comparison</h2>
+
+<table border="1" cellpadding="8">
+    <tr>
+        <th>Model</th>
+        <th>Accuracy (%)</th>
+    </tr>
+
+    {% for model, acc in model_scores.items() %}
+    <tr>
+        <td>{{ model }}</td>
+        <td>{{ acc }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h3>🏆 Best Model: {{ best_model }}</h3>
+<h3>⭐ Best Accuracy: {{ best_model_accuracy }}%</h3>
+
+{% endif %}
+
+<!-- SAFE DATA -->
+<script id="result-data" type="application/json">
+{
+    "actual": {{ actual | default([]) | tojson }},
+    "predicted": {{ predicted | default([]) | tojson }},
+    "future": {{ future | default([]) | tojson }}
+}
+</script>
+
+<script>
+const resultData = JSON.parse(
+    document.getElementById("result-data").textContent
+);
+
+const actual = resultData.actual;
+const predicted = resultData.predicted;
+const future = resultData.future;
+
+const labels = [
+    ...Array(actual.length).fill().map((_, i) => i + 1),
+    ...Array(future.length).fill().map((_, i) => "F" + (i + 1))
+];
+
+const actualData = [...actual, ...Array(future.length).fill(null)];
+const predictedData = [...predicted, ...Array(future.length).fill(null)];
+const futureData = [...Array(actual.length).fill(null), ...future];
+
+if (actual.length > 0) {
+    new Chart(document.getElementById("resultChart"), {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: "Actual",
+                    data: actualData,
+                    borderColor: "blue"
+                },
+                {
+                    label: "Predicted",
+                    data: predictedData,
+                    borderColor: "green"
+                },
+                {
+                    label: "Future",
+                    data: futureData,
+                    borderColor: "orange",
+                    borderDash: [5,5]
+                }
+            ]
+        }
+    });
+}
+</script>
+
+{% endblock %}

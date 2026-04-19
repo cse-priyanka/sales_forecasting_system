@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sales Forecasting</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo">
+        <h2>SalesCast</h2>
+        <p>Forecasting System</p>
+    </div>
+
+    <ul class="menu">
+        <li><a href="/dashboard">Dashboard</a></li>
+
+        {% if role == "admin" %}
+            <li><a href="/manage_users">Manage Users</a></li>
+        {% endif %}
+
+        {% if role in ["admin", "analyst"] %}
+            <li><a href="/sales_data">Sales Data</a></li>
+            <li><a href="/result_page">Forecasting</a></li>
+            <li><a href="/reports">Reports</a></li>
+        {% elif role == "viewer" %}
+            <li><a href="/result_page">Forecasting</a></li>
+        {% endif %}
+
+        <li><a href="/logout">Logout</a></li>
+    </ul>
+</div>
+
+<div class="main-content">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>
